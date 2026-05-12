@@ -2,6 +2,8 @@ package com.mclarkdev.tools.libobjectcache;
 
 /**
  * LibObjectCache // LibObjectCacheCachedObject
+ * 
+ * @author Matthew R. Clark (MClarkDev.com, 2021-2026)
  */
 public abstract class LibObjectCacheCachedObject {
 

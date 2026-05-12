@@ -10,8 +10,14 @@ import com.mclarkdev.tools.libmetrics.LibMetrics;
  * LibObjectCache // LibObjectCache
  * 
  * A simple java helper library for managing a cache of objects.
+ * 
+ * @author Matthew R. Clark (MClarkDev.com, 2021-2026)
  */
 public class LibObjectCache {
+
+	public interface LibObjectCacheExpiredObjectHandler {
+		public void onObjectExpired(LibObjectCacheCachedObject object);
+	}
 
 	private static ConcurrentHashMap<String, LibObjectCache> caches = new ConcurrentHashMap<>();
 
@@ -65,12 +71,20 @@ public class LibObjectCache {
 
 	/**
 	 * Removed expired items from the cache.
-	 * 
-	 * @return number removed
 	 */
-	public int expireOldObjects() {
+	public void expireOldObjects() {
 
-		int removed = 0;
+		expireOldObjects(null);
+	}
+
+	/**
+	 * Removed expired items from the cache.
+	 * 
+	 * @param callback run for each expired object
+	 */
+	public void expireOldObjects(LibObjectCacheExpiredObjectHandler callback) {
+
+		// loop each object in the cache
 		for (Map.Entry<String, LibObjectCacheCachedObject> entry : cache.entrySet()) {
 
 			// skip if not expired
@@ -78,15 +92,22 @@ public class LibObjectCache {
 				continue;
 			}
 
+			// attempt to remove the object from the cache
+			LibObjectCacheCachedObject expiredObject = remove(entry.getKey());
+
 			// skip if not removed
-			if (remove(entry.getKey()) == null) {
+			if (expiredObject == null) {
 				continue;
 			}
 
-			removed++;
-		}
+			// done if no callback set
+			if (callback == null) {
+				continue;
+			}
 
-		return removed;
+			// run the callback for the expired object
+			callback.onObjectExpired(expiredObject);
+		}
 	}
 
 	/**
