@@ -16,7 +16,14 @@ import com.mclarkdev.tools.libmetrics.LibMetrics;
  */
 public class LibObjectCache {
 
+	/** Receives entries removed during an explicit expiry scan. */
 	public interface LibObjectCacheExpiredObjectHandler {
+		/**
+		 * Called synchronously after removal and outside the object lock.
+		 * Entries refreshed or replaced before removal do not trigger this callback.
+		 *
+		 * @param object expired instance removed from the cache
+		 */
 		public void onObjectExpired(LibObjectCacheCachedObject object);
 	}
 
@@ -70,18 +77,16 @@ public class LibObjectCache {
 		return cache.size();
 	}
 
-	/**
-	 * Removed expired items from the cache.
-	 */
+	/** Removes expired entries without notifying a handler. */
 	public void expireOldObjects() {
 
 		expireOldObjects(null);
 	}
 
 	/**
-	 * Removed expired items from the cache.
-	 * 
-	 * @param callback run for each expired object
+	 * Rechecks expiry under the object lock and removes only the observed instance.
+	 *
+	 * @param callback handler called for each successful removal, or {@code null} for none
 	 */
 	public void expireOldObjects(LibObjectCacheExpiredObjectHandler callback) {
 
@@ -115,10 +120,10 @@ public class LibObjectCache {
 	}
 
 	/**
-	 * Returns an object from the cache with the given key.
-	 * 
-	 * @param key the object key
-	 * @return the object value
+	 * Looks up an entry without checking expiry or refreshing its timeout.
+	 *
+	 * @param key cache key
+	 * @return stored object, possibly expired, or {@code null} if absent
 	 */
 	public LibObjectCacheCachedObject get(String key) {
 
@@ -132,9 +137,9 @@ public class LibObjectCache {
 	}
 
 	/**
-	 * Returns a list of all cached objects.
-	 * 
-	 * @return
+	 * Returns a view backed by the cache. Removing a key from the view also removes its entry.
+	 *
+	 * @return live set of keys
 	 */
 	public KeySetView<String, LibObjectCacheCachedObject> getKeys() {
 		return cache.keySet();

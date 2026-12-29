@@ -7,9 +7,13 @@ package com.mclarkdev.tools.libobjectcache;
  */
 public abstract class LibObjectCacheCachedObject {
 
+	/** One second in milliseconds. */
 	public static final long _1S = (1000);
+	/** One minute in milliseconds. */
 	public static final long _1M = (_1S * 60);
+	/** One hour in milliseconds. */
 	public static final long _1H = (_1M * 60);
+	/** One 24-hour day in milliseconds. */
 	public static final long _1D = (_1H * 24);
 
 	private final long timeCreated;
@@ -18,7 +22,7 @@ public abstract class LibObjectCacheCachedObject {
 	private double touchCount;
 
 	/**
-	 * Instantiate a new instance of a CachedObject
+	 * Records the first touch and sets a one-hour timeout.
 	 */
 	public LibObjectCacheCachedObject() {
 
@@ -40,7 +44,7 @@ public abstract class LibObjectCacheCachedObject {
 	/**
 	 * Returns the object timeout setting.
 	 * 
-	 * @return object timeout
+	 * @return timeout in milliseconds
 	 */
 	public synchronized long getTimeout() {
 		return this.timeTimeout;
@@ -49,7 +53,7 @@ public abstract class LibObjectCacheCachedObject {
 	/**
 	 * Returns the time the object was initially created.
 	 * 
-	 * @return time of creation
+	 * @return time of creation in milliseconds since the Unix epoch
 	 */
 	public long getTimeCreated() {
 		return this.timeCreated;
@@ -58,7 +62,7 @@ public abstract class LibObjectCacheCachedObject {
 	/**
 	 * Returns the time the object was last touched.
 	 * 
-	 * @return last touched time
+	 * @return last touched time in milliseconds since the Unix epoch
 	 */
 	public synchronized long getTimeLastSeen() {
 		return this.timeTouched;
@@ -67,7 +71,7 @@ public abstract class LibObjectCacheCachedObject {
 	/**
 	 * Returns the time at which the object expires.
 	 * 
-	 * @return expiration time
+	 * @return expiration time in milliseconds since the Unix epoch
 	 */
 	public synchronized long getTimeExpires() {
 		return this.timeTouched + this.timeTimeout;
@@ -76,7 +80,7 @@ public abstract class LibObjectCacheCachedObject {
 	/**
 	 * Set the expiration timeout for the object.
 	 * 
-	 * @param timeout timeout time
+	 * @param timeout milliseconds from the last touch, which this call leaves unchanged
 	 */
 	public synchronized void setTimeout(long timeout) {
 		this.timeTimeout = timeout;
