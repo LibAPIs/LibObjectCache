@@ -33,7 +33,7 @@ public abstract class LibObjectCacheCachedObject {
 	 * 
 	 * @return number of touches
 	 */
-	public double getTouchCount() {
+	public synchronized double getTouchCount() {
 		return this.touchCount;
 	}
 
@@ -42,7 +42,7 @@ public abstract class LibObjectCacheCachedObject {
 	 * 
 	 * @return object timeout
 	 */
-	public long getTimeout() {
+	public synchronized long getTimeout() {
 		return this.timeTimeout;
 	}
 
@@ -60,7 +60,7 @@ public abstract class LibObjectCacheCachedObject {
 	 * 
 	 * @return last touched time
 	 */
-	public long getTimeLastSeen() {
+	public synchronized long getTimeLastSeen() {
 		return this.timeTouched;
 	}
 
@@ -69,7 +69,7 @@ public abstract class LibObjectCacheCachedObject {
 	 * 
 	 * @return expiration time
 	 */
-	public long getTimeExpires() {
+	public synchronized long getTimeExpires() {
 		return this.timeTouched + this.timeTimeout;
 	}
 
@@ -78,14 +78,14 @@ public abstract class LibObjectCacheCachedObject {
 	 * 
 	 * @param timeout timeout time
 	 */
-	public void setTimeout(long timeout) {
+	public synchronized void setTimeout(long timeout) {
 		this.timeTimeout = timeout;
 	}
 
 	/**
 	 * Update the last touched time of the object.
 	 */
-	protected void touch() {
+	protected synchronized void touch() {
 
 		touchCount++;
 		timeTouched = System.currentTimeMillis();
@@ -96,7 +96,7 @@ public abstract class LibObjectCacheCachedObject {
 	 * 
 	 * @return object expired
 	 */
-	public boolean isExpired() {
+	public synchronized boolean isExpired() {
 		return ((timeTouched + timeTimeout) < System.currentTimeMillis());
 	}
 }

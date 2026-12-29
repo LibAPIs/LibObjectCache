@@ -1,6 +1,7 @@
 package com.mclarkdev.tools.libobjectcache;
 
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentHashMap.KeySetView;
 
@@ -84,29 +85,32 @@ public class LibObjectCache {
 	 */
 	public void expireOldObjects(LibObjectCacheExpiredObjectHandler callback) {
 
-		// loop each object in the cache
 		for (Map.Entry<String, LibObjectCacheCachedObject> entry : cache.entrySet()) {
-
-			// skip if not expired
-			if (!entry.getValue().isExpired()) {
+			LibObjectCacheCachedObject observed = entry.getValue();
+			if (!observed.isExpired()) {
 				continue;
 			}
 
-			// attempt to remove the object from the cache
-			LibObjectCacheCachedObject expiredObject = remove(entry.getKey());
-
-			// skip if not removed
-			if (expiredObject == null) {
-				continue;
+			// A refresh, replacement or competing sweep can win after inspection.
+			AtomicBoolean removed = new AtomicBoolean();
+			synchronized (observed) {
+				if (!observed.isExpired()) {
+					continue;
+				}
+				cache.computeIfPresent(entry.getKey(), (key, current) -> {
+					if (current != observed) {
+						return current;
+					}
+					removed.set(true);
+					return null;
+				});
 			}
-
-			// done if no callback set
-			if (callback == null) {
-				continue;
+			if (removed.get()) {
+				stats.hitCounter("cache", name, "remove");
+				if (callback != null) {
+					callback.onObjectExpired(observed);
+				}
 			}
-
-			// run the callback for the expired object
-			callback.onObjectExpired(expiredObject);
 		}
 	}
 
